@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personaliza+ | Produtos Únicos Sob Demanda</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js para efeitos 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0F172A',
+                            primary: '#2563EB',
+                            light: '#F8FAFC',
+                            accent: '#3B82F6'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos Customizados e Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Scrollbar Customizada */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animações de Scroll (Reveal) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            margin: 0 auto;
+            border-radius: 1rem;
+            overflow: hidden;
+            background-color: #f1f5f9;
+        }
+        .dark #canvas-container { background-color: #1e293b; }
+        
+        #product-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(to right, #2563EB, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-brand-light text-slate-800 dark:bg-brand-dark dark:text-slate-200 transition-colors duration-300 antialiased overflow-x-hidden">
+
+    <!-- Navegação Principal -->
+    <nav class="fixed w-full z-50 glass transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                        P+
+                    </div>
+                    <span class="font-heading font-bold text-2xl tracking-tight">Personaliza<span class="text-brand-primary">+</span></span>
+                </div>
+
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#produtos" class="hover:text-brand-primary font-medium transition-colors">Produtos</a>
+                    <a href="#como-funciona" class="hover:text-brand-primary font-medium transition-colors">Como Funciona</a>
+                    <a href="#personalizador" class="hover:text-brand-primary font-medium transition-colors">Crie o Seu</a>
+                    <a href="#corporativo" class="hover:text-brand-primary font-medium transition-colors">Corporativo</a>
+                </div>
+
+                <!-- Ícones de Ação -->
+                <div class="flex items-center space-x-5">
+                    <button id="theme-toggle" class="text-gray-500 hover:text-brand-primary dark:text-gray-400 focus:outline-none transition-colors">
+                        <i class="fas fa-moon text-xl" id="theme-icon"></i>
+                    </button>
+                    <div class="relative cursor-pointer" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart text-xl hover:text-brand-primary transition-colors"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">0</span>
+                    </div>
+                    <!-- Menu Mobile Toggle -->
+                    <button class="md:hidden text-2xl focus:outline-none" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-t border-gray-200 dark:border-gray-800 absolute w-full">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col">
+                <a href="#produtos" class="block px-3 py-2 rounded-md font-medium hover:bg-gray-100 dark:hover:bg-slate-800">Produtos</a>
+                <a href="#como-funciona" class="block px-3 py-2 rounded-md font-medium hover:bg-gray-100 dark:hover:bg-slate-800">Como Funciona</a>
+                <a href="#personalizador" class="block px-3 py-2 rounded-md font-medium hover:bg-gray-100 dark:hover:bg-slate-800">Crie o Seu</a>
+                <a href="#corporativo" class="block px-3 py-2 rounded-md font-medium hover:bg-gray-100 dark:hover:bg-slate-800">Corporativo</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Carrinho Lateral (Modal) -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 glass-card shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+        <div class="p-5 flex justify-between items-center border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-xl font-heading font-bold">Seu Carrinho</h2>
+            <button onclick="toggleCart()" class="text-gray-500 hover:text-red-500 transition-colors">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="flex-1 p-5 overflow-y-auto flex flex-col gap-4">
+            <div class="text-center text-gray-500 mt-10" id="empty-cart-msg">
+                <i class="fas fa-box-open text-4xl mb-3 opacity-50"></i>
+                <p>Seu carrinho está vazio.</p>
+            </div>
+            <!-- Itens serão injetados via JS -->
+        </div>
+        <div class="p-5 border-t border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-slate-900/50">
+            <div class="flex justify-between mb-4 font-bold text-lg">
+                <span>Total:</span>
+                <span id="cart-total">R$ 0,00</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-gradient-to-r from-brand-primary to-indigo-600 text-white py-3 rounded-xl font-bold hover:shadow-lg hover:opacity-90 transition-all flex justify-center items-center gap-2">
+                Finalizar Compra <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+    <!-- Overlay do carrinho -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-40 hidden backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
+
+    <!-- 1. HERO SECTION -->
+    <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden min-h-screen flex items-center">
+        <!-- Canvas do Three.js para Background -->
+        <canvas id="hero-3d-canvas" class="absolute inset-0 w-full h-full -z-10 opacity-60 dark:opacity-40"></canvas>
+        
+        <!-- Blobs decorativos bg -->
+        <div class="absolute top-20 left-10 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob -z-10"></div>
+        <div class="absolute top-40 right-10 w-72 h-72 bg-indigo-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000 -z-10"></div>
+        <div class="absolute -bottom-8 left-40 w-72 h-72 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000 -z-10"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-center lg:text-left reveal">
+                    <span class="inline-block py-1 px-3 rounded-full bg-blue-100 dark:bg-blue-900/30 text-brand-primary font-semibold text-sm mb-6 border border-blue-200 dark:border-blue-800">
+                        ✨ Qualidade Premium Garantida
+                    </span>
+                    <h1 class="font-heading text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6">
+                        Transforme ideias em <br />
+                        <span class="gradient-text">produtos únicos.</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto lg:mx-0">
+                        Canecas, canetas, camisetas, brindes corporativos e muito mais. Personalização profissional para empresas, eventos e presentes especiais.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#personalizador" class="px-8 py-4 rounded-full bg-gradient-to-r from-brand-primary to-indigo-600 text-white font-bold text-lg hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-1 transition-all text-center">
+                            Começar a Personalizar
+                        </a>
+                        <a href="#produtos" class="px-8 py-4 rounded-full glass-card font-bold text-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-all text-center flex items-center justify-center gap-2">
+                            Ver Catálogo <i class="fas fa-arrow-down"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="mt-10 flex items-center justify-center lg:justify-start gap-4 text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex -space-x-2">
+                            <img class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-900" src="https://i.pravatar.cc/100?img=1" alt="User">
+                            <img class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-900" src="https://i.pravatar.cc/100?img=2" alt="User">
+                            <img class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-900" src="https://i.pravatar.cc/100?img=3" alt="User">
+                        </div>
+                        <p>Mais de <strong>10.000+</strong> clientes satisfeitos</p>
+                    </div>
+                </div>
+
+                <!-- Área da direita no Hero (Imagens flutuantes) -->
+                <div class="relative h-[500px] hidden lg:block reveal">
+                    <!-- Simulando produtos premium com imagens usando placehold.co e custom styling -->
+                    <div class="absolute top-10 right-10 animate-float z-20">
+                        <div class="glass-card p-3 rounded-2xl rotate-6 hover:rotate-0 transition-transform cursor-pointer shadow-2xl">
+                            <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=300&q=80" alt="Caneca Premium" class="w-48 h-48 object-cover rounded-xl">
+                            <div class="absolute -bottom-4 -left-4 bg-white dark:bg-slate-800 px-4 py-2 rounded-lg shadow-lg font-bold text-sm border border-gray-100 dark:border-gray-700">
+                                ☕ Caneca Mágica
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-20 left-10 animate-float" style="animation-delay: 2s;">
+                        <div class="glass-card p-3 rounded-2xl -rotate-12 hover:rotate-0 transition-transform cursor-pointer shadow-xl z-10">
+                            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=80" alt="Camiseta" class="w-40 h-40 object-cover rounded-xl">
+                            <div class="absolute -top-4 -right-4 bg-brand-primary text-white px-3 py-1 rounded-full shadow-lg font-bold text-xs">
+                                Mais Vendido
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. SEÇÃO DE CATEGORIAS -->
+    <section id="categorias" class="py-20 bg-white dark:bg-slate-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">O que você deseja criar hoje?</h2>
+                <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Explore nossas categorias e encontre o produto perfeito para sua marca, evento ou presente.</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Categoria Item (Gerado dinamicamente via JS depois para manter limpo, mas farei hardcoded alguns para SEO/Preview) -->
+                <div class="group glass-card rounded-2xl p-4 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 cursor-pointer border border-transparent hover:border-brand-primary/30 reveal">
+                    <div class="relative overflow-hidden rounded-xl aspect-square mb-4 bg-gray-100 dark:bg-slate-800">
+                        <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=300&q=80" alt="Canecas" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <h3 class="font-bold text-lg mb-1 group-hover:text-brand-primary transition-colors">☕ Canecas</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Cerâmica, Mágica, Chopp</p>
+                    <button class="w-full py-2 rounded-lg bg-gray-100 dark:bg-slate-800 group-hover:bg-brand-primary group-hover:text-white transition-colors font-medium text-sm">Personalizar</button>
+                </div>
+
+                <div class="group glass-card rounded-2xl p-4 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 cursor-pointer border border-transparent hover:border-brand-primary/30 reveal">
+                    <div class="relative overflow-hidden rounded-xl aspect-square mb-4 bg-gray-100 dark:bg-slate-800">
+                        <img src="https://images.unsplash.com/photo-1585336261022-680e295ce3fe?auto=format&fit=crop&w=300&q=80" alt="Canetas" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <h3 class="font-bold text-lg mb-1 group-hover:text-brand-primary transition-colors">🖊️ Canetas</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Executiva, Plástica, Metal</p>
+                    <button class="w-full py-2 rounded-lg bg-gray-100 dark:bg-slate-800 group-hover:bg-brand-primary group-hover:text-white transition-colors font-medium text-sm">Personalizar</button>
+                </div>
+
+                <div class="group glass-card rounded-2xl p-4 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 cursor-pointer border border-transparent hover:border-brand-primary/30 reveal">
+                    <div class="relative overflow-hidden rounded-xl aspect-square mb-4 bg-gray-100 dark:bg-slate-800">
+                        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=80" alt="Camisetas" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <h3 class="font-bold text-lg mb-1 group-hover:text-brand-primary transition-colors">👕 Camisetas</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Algodão, Dry Fit, Polo</p>
+                    <button class="w-full py-2 rounded-lg bg-gray-100 dark:bg-slate-800 group-hover:bg-brand-primary group-hover:text-white transition-colors font-medium text-sm">Personalizar</button>
+                </div>
+
+                <div class="group glass-card rounded-2xl p-4 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 cursor-pointer border border-transparent hover:border-brand-primary/30 reveal">
+                    <div class="relative overflow-hidden rounded-xl aspect-square mb-4 bg-gray-100 dark:bg-slate-800 flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800">
+                         <i class="fas fa-gift text-6xl text-brand-primary opacity-80 group-hover:scale-125 transition-transform duration-500"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1 group-hover:text-brand-primary transition-colors">🎁 Kits Corporativos</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Montagem exclusiva</p>
+                    <button class="w-full py-2 rounded-lg bg-gray-100 dark:bg-slate-800 group-hover:bg-brand-primary group-hover:text-white transition-colors font-medium text-sm">Fazer Orçamento</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. COMO FUNCIONA (Timeline) -->
+    <section id="como-funciona" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Como Funciona</h2>
+                <p class="text-gray-600 dark:text-gray-400">Seu produto pronto em 4 passos simples.</p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-8 relative reveal">
+                <!-- Linha conectora (oculta no mobile) -->
+                <div class="hidden md:block absolute top-1/2 left-[10%] right-[10%] h-1 bg-gray-200 dark:bg-gray-700 -translate-y-1/2 z-0"></div>
+
+                <!-- Steps -->
+                <div class="relative z-10 text-center group">
+                    <div class="w-20 h-20 mx-auto bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl border-4 border-brand-light dark:border-brand-dark mb-4 group-hover:border-brand-primary transition-colors">
+                        <i class="fas fa-mouse-pointer text-2xl text-brand-primary"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">1. Escolha</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Selecione o produto ideal em nosso catálogo.</p>
+                </div>
+                
+                <div class="relative z-10 text-center group">
+                    <div class="w-20 h-20 mx-auto bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl border-4 border-brand-light dark:border-brand-dark mb-4 group-hover:border-brand-primary transition-colors">
+                        <i class="fas fa-upload text-2xl text-brand-primary"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">2. Personalize</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Envie sua arte ou use nosso estúdio online.</p>
+                </div>
+
+                <div class="relative z-10 text-center group">
+                    <div class="w-20 h-20 mx-auto bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl border-4 border-brand-light dark:border-brand-dark mb-4 group-hover:border-brand-primary transition-colors">
+                        <i class="fas fa-eye text-2xl text-brand-primary"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">3. Aprove</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Visualize a prévia digital em 3D antes de comprar.</p>
+                </div>
+
+                <div class="relative z-10 text-center group">
+                    <div class="w-20 h-20 mx-auto bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl border-4 border-brand-light dark:border-brand-dark mb-4 group-hover:border-brand-primary transition-colors">
+                        <i class="fas fa-truck text-2xl text-brand-primary"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">4. Receba</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Produção rápida e entrega segura na sua porta.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. PERSONALIZADOR INTERATIVO MULTI-PRODUTO -->
+    <section id="personalizador" class="py-20 bg-blue-50/50 dark:bg-slate-900 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 reveal">
+                <span class="inline-block py-1 px-3 rounded-full bg-blue-100 dark:bg-blue-900/30 text-brand-primary font-semibold text-sm mb-4 border border-blue-200 dark:border-blue-800">🎨 Estúdio Online Gratuito</span>
+                <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Personalize Agora Mesmo</h2>
+                <p class="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Escolha o produto, envie sua arte ou digite um nome e veja o resultado em tempo real.</p>
+            </div>
+
+            <!-- Abas de Produto -->
+            <div class="flex flex-wrap justify-center gap-3 mb-8 reveal">
+                <button onclick="switchTab('caneca')" id="tab-caneca" class="tab-btn active-tab flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm border-2 transition-all">
+                    ☕ Canecas
+                </button>
+                <button onclick="switchTab('camiseta')" id="tab-camiseta" class="tab-btn flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm border-2 border-gray-300 dark:border-gray-600 hover:border-brand-primary transition-all">
+                    👕 Camisetas
+                </button>
+                <button onclick="switchTab('caneta')" id="tab-caneta" class="tab-btn flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm border-2 border-gray-300 dark:border-gray-600 hover:border-brand-primary transition-all">
+                    🖊️ Canetas
+                </button>
+                <button onclick="switchTab('blusa')" id="tab-blusa" class="tab-btn flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm border-2 border-gray-300 dark:border-gray-600 hover:border-brand-primary transition-all">
+                    🧥 Blusas
+                </button>
+            </div>
+
+            <!-- ==================== CANECA ==================== -->
+            <div id="panel-caneca" class="product-panel glass-card rounded-3xl p-6 lg:p-12 shadow-2xl border border-blue-100 dark:border-slate-700 reveal">
+                <div class="grid lg:grid-cols-2 gap-12 items-start">
+                    <!-- Preview -->
+                    <div class="flex flex-col items-center">
+                        <h3 class="font-heading text-2xl font-bold mb-2 w-full text-center">Prévia da Caneca</h3>
+                        <p class="text-sm text-gray-500 mb-6 text-center">Atualizações em tempo real</p>
+                        <div class="relative w-72 h-72 mx-auto">
+                            <!-- Caneca SVG base -->
+                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-2xl">
+                                <!-- Corpo da caneca -->
+                                <rect id="mug-body" x="30" y="40" width="120" height="130" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                                <!-- Alça -->
+                                <path id="mug-handle" d="M 150 80 Q 190 80 190 120 Q 190 160 150 160" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
+                                <!-- Borda superior -->
+                                <rect x="25" y="35" width="130" height="20" rx="8" fill="#cbd5e1"/>
+                                <!-- Base -->
+                                <rect x="25" y="165" width="130" height="12" rx="6" fill="#cbd5e1"/>
+                                <!-- Área de arte (clip) -->
+                                <clipPath id="mug-clip">
+                                    <rect x="40" y="55" width="100" height="100" rx="5"/>
+                                </clipPath>
+                                <!-- Fundo de arte da caneca -->
+                                <rect x="40" y="55" width="100" height="100" rx="5" fill="rgba(0,0,0,0.04)"/>
+                            </svg>
+                            <!-- Overlay de texto/imagem na caneca via canvas -->
+                            <canvas id="mug-canvas" width="100" height="100" class="absolute" style="top:27.5%; left:20%; width:50%; height:50%;"></canvas>
+                        </div>
+                        <!-- Nome na caneca -->
+                        <div id="mug-name-preview" class="mt-4 text-center font-bold text-lg text-brand-primary hidden"></div>
+                    </div>
+
+                    <!-- Controles Caneca -->
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">1. Cor da Caneca</label>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="setMugColor('#ffffff','#e2e8f0')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#ffffff" title="Branco"></button>
+                                <button onclick="setMugColor('#1e293b','#475569')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#1e293b" title="Preto"></button>
+                                <button onclick="setMugColor('#2563EB','#1d4ed8')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#2563EB" title="Azul"></button>
+                                <button onclick="setMugColor('#DC2626','#b91c1c')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#DC2626" title="Vermelho"></button>
+                                <button onclick="setMugColor('#16a34a','#15803d')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#16a34a" title="Verde"></button>
+                                <button onclick="setMugColor('#d97706','#b45309')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#d97706" title="Amarelo"></button>
+                                <button onclick="setMugColor('#7c3aed','#6d28d9')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#7c3aed" title="Roxo"></button>
+                                <button onclick="setMugColor('#db2777','#be185d')" class="color-dot w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#db2777" title="Rosa"></button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">2. Nome / Frase Personalizada</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="mug-name-input" maxlength="20" placeholder="Ex: Maria, Feliz Aniversário..." class="flex-1 px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm">
+                                <input type="color" id="mug-text-color" value="#1e293b" class="w-12 h-12 rounded-xl cursor-pointer border border-gray-300 p-1" title="Cor do texto">
+                            </div>
+                            <div class="mt-3 flex gap-2 flex-wrap">
+                                <span class="text-xs text-gray-500 font-medium mr-1">Fonte:</span>
+                                <button onclick="setMugFont('bold 18px Poppins')" class="font-btn px-3 py-1 rounded-full border border-gray-300 text-xs hover:border-brand-primary transition font-bold">Poppins</button>
+                                <button onclick="setMugFont('18px Georgia')" class="font-btn px-3 py-1 rounded-full border border-gray-300 text-xs hover:border-brand-primary transition" style="font-family:Georgia">Serif</button>
+                                <button onclick="setMugFont('italic bold 18px Georgia')" class="font-btn px-3 py-1 rounded-full border border-gray-300 text-xs hover:border-brand-primary transition" style="font-style:italic;font-family:Georgia">Cursiva</button>
+                                <button onclick="setMugFont('900 18px Arial')" class="font-btn px-3 py-1 rounded-full border border-gray-300 text-xs hover:border-brand-primary transition" style="font-weight:900">Black</button>
+                            </div>
+                            <button onclick="applyMugText()" class="mt-3 w-full py-2 rounded-xl bg-brand-primary/10 text-brand-primary font-bold hover:bg-brand-primary hover:text-white transition text-sm">Aplicar Texto ✓</button>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">3. Sua Foto / Logotipo</label>
+                            <input type="file" id="mug-img-upload" accept="image/*" class="hidden" onchange="handleMugImageUpload(event)">
+                            <label for="mug-img-upload" class="cursor-pointer flex items-center justify-center gap-3 w-full py-4 border-2 border-dashed border-blue-300 dark:border-blue-700 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition text-brand-primary font-medium">
+                                <i class="fas fa-cloud-upload-alt text-xl"></i>
+                                <span>Clique para importar foto ou logo</span>
+                            </label>
+                            <p class="text-xs text-gray-400 mt-2">PNG, JPG ou SVG • Máx. 5MB • Fundo transparente recomendado</p>
+                            <button id="mug-clear-img" onclick="clearMugImage()" class="hidden mt-2 text-xs text-red-500 hover:underline"><i class="fas fa-trash mr-1"></i> Remover imagem</button>
+                        </div>
+
+                        <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <p class="text-sm text-gray-500">Tipo: <strong>Caneca Cerâmica 325ml</strong></p>
+                                    <p class="text-2xl font-bold text-brand-primary">R$ 49,90</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-400 mb-1">Quantidade</p>
+                                    <div class="flex items-center gap-2 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1">
+                                        <button onclick="changeCustomQtd(-1, 'mug-qtd')" class="font-bold text-lg text-gray-500 hover:text-brand-primary">−</button>
+                                        <span id="mug-qtd" class="font-bold w-6 text-center">1</span>
+                                        <button onclick="changeCustomQtd(1, 'mug-qtd')" class="font-bold text-lg text-gray-500 hover:text-brand-primary">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="addCustomProductToCart('Caneca Personalizada', 49.90, 'mug-qtd')" class="w-full bg-gradient-to-r from-brand-primary to-indigo-600 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl hover:-translate-y-1 transition flex items-center justify-center gap-2">
+                                <i class="fas fa-cart-plus"></i> Adicionar ao Carrinho
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== CAMISETA ==================== -->
+            <div id="panel-camiseta" class="product-panel hidden glass-card rounded-3xl p-6 lg:p-12 shadow-2xl border border-blue-100 dark:border-slate-700 reveal">
+                <div class="grid lg:grid-cols-2 gap-12 items-start">
+                    <div class="flex flex-col items-center">
+                        <h3 class="font-heading text-2xl font-bold mb-2 w-full text-center">Prévia da Camiseta</h3>
+                        <p class="text-sm text-gray-500 mb-6 text-center">Atualizações em tempo real</p>
+                        <div class="relative w-72 mx-auto">
+                            <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" class="w-full drop-shadow-2xl">
+                                <!-- Mangas -->
+                                <polygon id="shirt-left-sleeve" points="30,20 0,70 40,80 50,40" fill="#e2e8f0"/>
+                                <polygon id="shirt-right-sleeve" points="170,20 200,70 160,80 150,40" fill="#e2e8f0"/>
+                                <!-- Corpo -->
+                                <path id="shirt-body" d="M 50,20 L 30,20 L 40,80 L 30,220 L 170,220 L 160,80 L 170,20 L 150,20 Q 130,50 100,50 Q 70,50 50,20 Z" fill="#e2e8f0"/>
+                                <!-- Gola -->
+                                <path d="M 50,20 Q 70,50 100,50 Q 130,50 150,20" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+                                <!-- Área de arte -->
+                                <clipPath id="shirt-clip"><rect x="65" y="70" width="70" height="80" rx="5"/></clipPath>
+                                <rect x="65" y="70" width="70" height="80" rx="5" fill="rgba(0,0,0,0.04)"/>
+                            </svg>
+                            <canvas id="shirt-canvas" width="70" height="80" class="absolute" style="top:31%; left:32.5%; width:35%; height:36%;"></canvas>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">1. Cor da Camiseta</label>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="setShirtColor('#e2e8f0')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#e2e8f0" title="Branco"></button>
+                                <button onclick="setShirtColor('#1e293b')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#1e293b" title="Preto"></button>
+                                <button onclick="setShirtColor('#2563EB')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#2563EB" title="Azul"></button>
+                                <button onclick="setShirtColor('#DC2626')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#DC2626" title="Vermelho"></button>
+                                <button onclick="setShirtColor('#16a34a')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#16a34a" title="Verde"></button>
+                                <button onclick="setShirtColor('#f59e0b')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#f59e0b" title="Amarelo"></button>
+                                <button onclick="setShirtColor('#7c3aed')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#7c3aed" title="Roxo"></button>
+                                <button onclick="setShirtColor('#db2777')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#db2777" title="Rosa"></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">2. Tamanho</label>
+                            <div class="flex gap-3">
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-gray-300 font-bold hover:border-brand-primary transition">P</button>
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-brand-primary bg-blue-50 dark:bg-slate-800 text-brand-primary font-bold">M</button>
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-gray-300 font-bold hover:border-brand-primary transition">G</button>
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-gray-300 font-bold hover:border-brand-primary transition">GG</button>
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-gray-300 font-bold hover:border-brand-primary transition">XG</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">3. Sua Arte / Estampa</label>
+                            <input type="file" id="shirt-img-upload" accept="image/*" class="hidden" onchange="handleShirtImageUpload(event)">
+                            <label for="shirt-img-upload" class="cursor-pointer flex items-center justify-center gap-3 w-full py-4 border-2 border-dashed border-blue-300 dark:border-blue-700 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition text-brand-primary font-medium">
+                                <i class="fas fa-cloud-upload-alt text-xl"></i> Importar arte / logotipo
+                            </label>
+                            <p class="text-xs text-gray-400 mt-2">PNG com fundo transparente recomendado</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">4. Texto na Camiseta</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="shirt-text-input" maxlength="25" placeholder="Ex: Equipe Vendas 2025..." class="flex-1 px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm">
+                                <input type="color" id="shirt-text-color" value="#1e293b" class="w-12 h-12 rounded-xl cursor-pointer border border-gray-300 p-1">
+                            </div>
+                            <button onclick="applyShirtText()" class="mt-2 w-full py-2 rounded-xl bg-brand-primary/10 text-brand-primary font-bold hover:bg-brand-primary hover:text-white transition text-sm">Aplicar ✓</button>
+                        </div>
+                        <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <p class="text-sm text-gray-500">Tipo: <strong>Camiseta Algodão 30.1</strong></p>
+                                    <p class="text-2xl font-bold text-brand-primary">R$ 59,90</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-400 mb-1">Quantidade</p>
+                                    <div class="flex items-center gap-2 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1">
+                                        <button onclick="changeCustomQtd(-1, 'shirt-qtd')" class="font-bold text-lg text-gray-500 hover:text-brand-primary">−</button>
+                                        <span id="shirt-qtd" class="font-bold w-6 text-center">1</span>
+                                        <button onclick="changeCustomQtd(1, 'shirt-qtd')" class="font-bold text-lg text-gray-500 hover:text-brand-primary">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="addCustomProductToCart('Camiseta Personalizada', 59.90, 'shirt-qtd')" class="w-full bg-gradient-to-r from-brand-primary to-indigo-600 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl hover:-translate-y-1 transition flex items-center justify-center gap-2">
+                                <i class="fas fa-cart-plus"></i> Adicionar ao Carrinho
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== CANETA ==================== -->
+            <div id="panel-caneta" class="product-panel hidden glass-card rounded-3xl p-6 lg:p-12 shadow-2xl border border-blue-100 dark:border-slate-700 reveal">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="flex flex-col items-center">
+                        <h3 class="font-heading text-2xl font-bold mb-6 w-full text-center">Prévia da Caneta</h3>
+                        <div class="relative w-64 mx-auto">
+                            <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" class="w-full drop-shadow-2xl">
+                                <rect id="pen-body" x="5" y="18" width="165" height="24" rx="12" fill="#1e293b"/>
+                                <polygon points="170,18 195,30 170,42" id="pen-tip" fill="#94a3b8"/>
+                                <rect x="5" y="18" width="20" height="24" rx="12" fill="#475569"/>
+                                <circle cx="15" cy="30" r="4" fill="#94a3b8"/>
+                                <text id="pen-text-svg" x="95" y="34" text-anchor="middle" font-size="9" fill="#ffffff" font-family="Poppins" font-weight="bold"></text>
+                            </svg>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-4">O texto gravado aparece no corpo da caneta</p>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">1. Tipo de Caneta</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="selectPenType(this,'#1e293b')" class="pen-type-btn active-pen px-4 py-3 rounded-xl border-2 border-brand-primary bg-blue-50 dark:bg-slate-800 text-brand-primary font-medium text-sm text-left">
+                                    <i class="fas fa-pen mr-2"></i> Executiva Metal
+                                </button>
+                                <button onclick="selectPenType(this,'#DC2626')" class="pen-type-btn px-4 py-3 rounded-xl border-2 border-gray-300 font-medium text-sm text-left hover:border-brand-primary transition">
+                                    <i class="fas fa-pen-fancy mr-2"></i> Plástica Premium
+                                </button>
+                                <button onclick="selectPenType(this,'#7c3aed')" class="pen-type-btn px-4 py-3 rounded-xl border-2 border-gray-300 font-medium text-sm text-left hover:border-brand-primary transition">
+                                    <i class="fas fa-feather mr-2"></i> Caneta Marcador
+                                </button>
+                                <button onclick="selectPenType(this,'#d97706')" class="pen-type-btn px-4 py-3 rounded-xl border-2 border-gray-300 font-medium text-sm text-left hover:border-brand-primary transition">
+                                    <i class="fas fa-highlighter mr-2"></i> Estilizada
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">2. Texto de Gravação</label>
+                            <input type="text" id="pen-text-input" maxlength="22" placeholder="Ex: João Silva | Empresa XYZ" class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm" oninput="updatePenPreview()">
+                            <p class="text-xs text-gray-400 mt-1">Máximo 22 caracteres para melhor legibilidade</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">3. Logotipo (Opcional)</label>
+                            <input type="file" id="pen-img-upload" accept="image/*" class="hidden">
+                            <label for="pen-img-upload" class="cursor-pointer flex items-center justify-center gap-3 w-full py-3 border-2 border-dashed border-blue-300 dark:border-blue-700 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition text-brand-primary font-medium text-sm">
+                                <i class="fas fa-cloud-upload-alt"></i> Importar logotipo
+                            </label>
+                        </div>
+                        <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <p class="text-sm text-gray-500">Mínimo: <strong>50 unidades</strong></p>
+                                    <p class="text-2xl font-bold text-brand-primary">R$ 8,90 <span class="text-sm font-normal text-gray-500">/un.</span></p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-400 mb-1">Quantidade</p>
+                                    <div class="flex items-center gap-2 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1">
+                                        <button onclick="changeCustomQtd(-10, 'pen-qtd', 50)" class="font-bold text-lg text-gray-500 hover:text-brand-primary">−</button>
+                                        <span id="pen-qtd" class="font-bold w-10 text-center">50</span>
+                                        <button onclick="changeCustomQtd(10, 'pen-qtd', 50)" class="font-bold text-lg text-gray-500 hover:text-brand-primary">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="addCustomProductToCart('Caneta Gravada', 8.90, 'pen-qtd')" class="w-full bg-gradient-to-r from-brand-primary to-indigo-600 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl hover:-translate-y-1 transition flex items-center justify-center gap-2">
+                                <i class="fas fa-cart-plus"></i> Solicitar Orçamento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== BLUSA ==================== -->
+            <div id="panel-blusa" class="product-panel hidden glass-card rounded-3xl p-6 lg:p-12 shadow-2xl border border-blue-100 dark:border-slate-700 reveal">
+                <div class="grid lg:grid-cols-2 gap-12 items-start">
+                    <div class="flex flex-col items-center">
+                        <h3 class="font-heading text-2xl font-bold mb-6 w-full text-center">Prévia da Blusa</h3>
+                        <div class="relative w-64 mx-auto">
+                            <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" class="w-full drop-shadow-2xl">
+                                <!-- Mangas compridas -->
+                                <path id="hoodie-left-sleeve" d="M 50,20 L 5,90 L 5,200 L 35,200 L 40,100 L 50,60 Z" fill="#475569"/>
+                                <path id="hoodie-right-sleeve" d="M 150,20 L 195,90 L 195,200 L 165,200 L 160,100 L 150,60 Z" fill="#475569"/>
+                                <!-- Corpo -->
+                                <path id="hoodie-body" d="M 40,20 L 50,20 L 50,60 L 40,100 L 30,240 L 170,240 L 160,100 L 150,60 L 150,20 L 160,20 Q 140,60 100,60 Q 60,60 40,20 Z" fill="#475569"/>
+                                <!-- Gola/capuz simplificado -->
+                                <path d="M 40,20 Q 60,60 100,60 Q 140,60 160,20 Q 130,0 100,0 Q 70,0 40,20 Z" fill="#334155"/>
+                                <!-- Bolso canguru -->
+                                <path d="M 65,150 Q 100,145 135,150 L 130,200 L 70,200 Z" id="hoodie-pocket" fill="rgba(0,0,0,0.12)" stroke="rgba(0,0,0,0.1)" stroke-width="1"/>
+                                <!-- Área de impressão -->
+                                <rect x="68" y="80" width="64" height="60" rx="5" fill="rgba(0,0,0,0.04)"/>
+                            </svg>
+                            <canvas id="hoodie-canvas" width="64" height="60" class="absolute" style="top:33%; left:34%; width:32%; height:25%;"></canvas>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">1. Cor da Blusa</label>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="setHoodieColor('#475569','#334155')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#475569" title="Cinza"></button>
+                                <button onclick="setHoodieColor('#1e293b','#0f172a')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#1e293b" title="Preto"></button>
+                                <button onclick="setHoodieColor('#2563EB','#1d4ed8')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#2563EB" title="Azul"></button>
+                                <button onclick="setHoodieColor('#DC2626','#b91c1c')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#DC2626" title="Vermelho"></button>
+                                <button onclick="setHoodieColor('#16a34a','#15803d')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#16a34a" title="Verde"></button>
+                                <button onclick="setHoodieColor('#7c3aed','#6d28d9')" class="w-10 h-10 rounded-full border-2 border-gray-300 shadow hover:scale-110 transition" style="background:#7c3aed" title="Roxo"></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">2. Tamanho</label>
+                            <div class="flex gap-3 flex-wrap">
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-gray-300 font-bold hover:border-brand-primary transition">P</button>
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-brand-primary bg-blue-50 dark:bg-slate-800 text-brand-primary font-bold">M</button>
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-gray-300 font-bold hover:border-brand-primary transition">G</button>
+                                <button onclick="selectSize(this)" class="size-btn px-5 py-2 rounded-xl border-2 border-gray-300 font-bold hover:border-brand-primary transition">GG</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">3. Sua Arte / Bordado</label>
+                            <input type="file" id="hoodie-img-upload" accept="image/*" class="hidden" onchange="handleHoodieImageUpload(event)">
+                            <label for="hoodie-img-upload" class="cursor-pointer flex items-center justify-center gap-3 w-full py-4 border-2 border-dashed border-blue-300 dark:border-blue-700 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition text-brand-primary font-medium">
+                                <i class="fas fa-cloud-upload-alt text-xl"></i> Importar arte
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">4. Tipo de Acabamento</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button class="px-4 py-2 rounded-xl border-2 border-brand-primary bg-blue-50 dark:bg-slate-800 text-brand-primary font-medium text-sm">Silk Screen</button>
+                                <button class="px-4 py-2 rounded-xl border-2 border-gray-300 font-medium text-sm hover:border-brand-primary transition">Bordado</button>
+                                <button class="px-4 py-2 rounded-xl border-2 border-gray-300 font-medium text-sm hover:border-brand-primary transition">Sublimação</button>
+                                <button class="px-4 py-2 rounded-xl border-2 border-gray-300 font-medium text-sm hover:border-brand-primary transition">Patch</button>
+                            </div>
+                        </div>
+                        <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <p class="text-sm text-gray-500">Tipo: <strong>Blusa Moletom Premium</strong></p>
+                                    <p class="text-2xl font-bold text-brand-primary">R$ 129,90</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-400 mb-1">Quantidade</p>
+                                    <div class="flex items-center gap-2 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1">
+                                        <button onclick="changeCustomQtd(-1, 'hoodie-qtd')" class="font-bold text-lg text-gray-500 hover:text-brand-primary">−</button>
+                                        <span id="hoodie-qtd" class="font-bold w-6 text-center">1</span>
+                                        <button onclick="changeCustomQtd(1, 'hoodie-qtd')" class="font-bold text-lg text-gray-500 hover:text-brand-primary">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="addCustomProductToCart('Blusa Personalizada', 129.90, 'hoodie-qtd')" class="w-full bg-gradient-to-r from-brand-primary to-indigo-600 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl hover:-translate-y-1 transition flex items-center justify-center gap-2">
+                                <i class="fas fa-cart-plus"></i> Adicionar ao Carrinho
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card rounded-3xl p-6 lg:p-12 reveal shadow-2xl border border-blue-100 dark:border-slate-700">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Área de Preview (Esquerda) -->
+                    <div class="flex flex-col items-center">
+                        <h3 class="font-heading text-2xl font-bold mb-6 w-full text-center lg:text-left">Estúdio de Criação</h3>
+                        
+                        <!-- Canvas Container -->
+                        <div id="canvas-container" class="shadow-inner border border-gray-200 dark:border-gray-700">
+                            <!-- Overlay base product image (e.g. T-shirt) -->
+                            <!-- Using a CSS colored div to represent the product color for simplicity in canvas, and drawing a mask over it. -->
+                            <div id="product-base-color" class="absolute inset-0 bg-white transition-colors duration-300"></div>
+                            
+                            <!-- Imagem do produto base com transparência (mock) -->
+                            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" id="base-product-img" style="display:none;" crossorigin="anonymous">
+                            
+                            <canvas id="product-canvas" width="400" height="400"></canvas>
+                            
+                            <!-- Indicador de área customizável -->
+                            <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-20">
+                                <div class="border-2 border-dashed border-gray-800 w-1/2 h-1/2 rounded-lg"></div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-4"><i class="fas fa-info-circle"></i> Área pontilhada indica o limite de impressão.</p>
+                    </div>
+
+                    <!-- Controles (Direita) -->
+                    <div class="space-y-8">
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">1. Produto Base</label>
+                            <div class="flex gap-3">
+                                <button onclick="setProductType('tshirt')" class="px-4 py-2 rounded-lg border-2 border-brand-primary bg-blue-50 dark:bg-slate-800 text-brand-primary font-medium hover:bg-blue-100 transition"><i class="fas fa-tshirt"></i> Camiseta</button>
+                                <button onclick="setProductType('mug')" class="px-4 py-2 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-brand-primary transition font-medium"><i class="fas fa-mug-hot"></i> Caneca</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">2. Cor do Produto</label>
+                            <div class="flex gap-3">
+                                <button onclick="changeProductColor('#ffffff')" class="w-10 h-10 rounded-full border border-gray-300 shadow-sm" style="background-color: #ffffff;"></button>
+                                <button onclick="changeProductColor('#000000')" class="w-10 h-10 rounded-full border border-gray-300 shadow-sm" style="background-color: #000000;"></button>
+                                <button onclick="changeProductColor('#2563EB')" class="w-10 h-10 rounded-full border border-gray-300 shadow-sm" style="background-color: #2563EB;"></button>
+                                <button onclick="changeProductColor('#DC2626')" class="w-10 h-10 rounded-full border border-gray-300 shadow-sm" style="background-color: #DC2626;"></button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-3 uppercase tracking-wider text-gray-500">3. Adicionar Arte</label>
+                            <div class="space-y-4">
+                                <!-- Upload Image -->
+                                <div class="relative">
+                                    <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                    <label for="image-upload" class="cursor-pointer flex items-center justify-center gap-2 w-full py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-800 transition text-gray-600 dark:text-gray-300 font-medium">
+                                        <i class="fas fa-cloud-upload-alt"></i> Fazer upload de logo/imagem
+                                    </label>
+                                </div>
+                                
+                                <!-- Add Text -->
+                                <div class="flex gap-2">
+                                    <input type="text" id="custom-text-input" placeholder="Digite seu texto..." class="flex-1 px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary">
+                                    <input type="color" id="text-color-input" value="#000000" class="w-12 h-11 rounded-xl cursor-pointer border border-gray-300 p-1">
+                                    <button onclick="addTextToCanvas()" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-xl font-medium hover:opacity-90">Add</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">Subtotal</p>
+                                <p class="text-3xl font-bold text-brand-primary" id="customizer-price">R$ 49,90</p>
+                            </div>
+                            <button onclick="addCustomToCart()" class="bg-gradient-to-r from-brand-primary to-indigo-600 text-white px-8 py-4 rounded-xl font-bold shadow-lg hover:shadow-xl hover:-translate-y-1 transition flex items-center gap-2">
+                                <i class="fas fa-cart-plus"></i> Comprar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. PRODUTOS EM DESTAQUE (Vitrine) -->
+    <section id="produtos" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 reveal">
+                <div>
+                    <h2 class="font-heading text-3xl md:text-4xl font-bold mb-2">Mais Vendidos</h2>
+                    <p class="text-gray-600 dark:text-gray-400">Produtos premium prontos para receber sua marca.</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex gap-2">
+                    <button class="px-4 py-2 rounded-full bg-brand-primary text-white font-medium text-sm">Todos</button>
+                    <button class="px-4 py-2 rounded-full border border-gray-300 dark:border-gray-700 hover:border-brand-primary transition font-medium text-sm">Canecas</button>
+                    <button class="px-4 py-2 rounded-full border border-gray-300 dark:border-gray-700 hover:border-brand-primary transition font-medium text-sm">Vestuário</button>
+                </div>
+            </div>
+
+            <!-- Grid de Produtos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="product-grid">
+            <!-- ==================== ESTÚDIO MULTI-TAB ==================== -->
+            <section class="py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-wrap gap-2 justify-center mb-12">
+                        <button onclick="changeStudioTab('tshirt')" class="tab-btn px-6 py-2 rounded-full font-bold border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-800 hover:border-brand-primary">Camisetas</button>
+                        <button onclick="changeStudioTab('mug')" class="tab-btn px-6 py-2 rounded-full font-bold border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-800 hover:border-brand-primary">Canecas</button>
+                        <button onclick="changeStudioTab('pen')" class="tab-btn px-6 py-2 rounded-full font-bold border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-800 hover:border-brand-primary">Canetas</button>
+                        <button onclick="changeStudioTab('hoodie')" class="tab-btn px-6 py-2 rounded-full font-bold border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-800 hover:border-brand-primary">Blusas</button>
+                    </div>
+                    <div id="studio-preview-area" class="glass-card rounded-3xl p-8 lg:p-16 text-center">
+                        <h3 class="text-2xl font-bold mb-4" id="studio-title">Selecione um produto</h3>
+                        <div id="studio-canvas-placeholder" class="w-64 h-64 bg-gray-100 dark:bg-slate-700 mx-auto rounded-xl flex items-center justify-center border-2 border-dashed border-gray-300">
+                            <i class="fas fa-tshirt text-5xl text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <!-- 7. SEÇÃO CORPORATIVA REFORMULADA -->
+    <section id="corporativo" class="py-24 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, #60a5fa 1px, transparent 0); background-size: 32px 32px;"></div>
+        <!-- Blob decorativo -->
+        <div class="absolute -top-20 -right-20 w-96 h-96 bg-blue-600 rounded-full filter blur-3xl opacity-10 animate-blob"></div>
+        <div class="absolute -bottom-20 -left-20 w-96 h-96 bg-indigo-600 rounded-full filter blur-3xl opacity-10 animate-blob" style="animation-delay:3s"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Header -->
+            <div class="text-center mb-16 reveal">
+                <span class="inline-block py-1 px-4 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-400 font-bold tracking-wider uppercase text-sm mb-4">B2B &amp; Atacado</span>
+                <h2 class="font-heading text-4xl md:text-5xl font-bold mb-4 leading-tight">Soluções completas<br>para sua <span class="text-blue-400">empresa</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto text-lg">Atendemos desde pequenas empresas até grandes corporações. Descontos progressivos, prazo de entrega garantido e suporte dedicado.</p>
+            </div>
+
+            <!-- Cards de Benefícios -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16 reveal">
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center hover:bg-white/10 transition">
+                    <div class="text-3xl mb-2">🏆</div>
+                    <h4 class="font-bold text-lg mb-1">+500</h4>
+                    <p class="text-slate-400 text-sm">Empresas atendidas</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center hover:bg-white/10 transition">
+                    <div class="text-3xl mb-2">⚡</div>
+                    <h4 class="font-bold text-lg mb-1">72h</h4>
+                    <p class="text-slate-400 text-sm">Prazo de entrega</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center hover:bg-white/10 transition">
+                    <div class="text-3xl mb-2">📦</div>
+                    <h4 class="font-bold text-lg mb-1">Sem mínimo*</h4>
+                    <p class="text-slate-400 text-sm">Para canecas e camisetas</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center hover:bg-white/10 transition">
+                    <div class="text-3xl mb-2">💳</div>
+                    <h4 class="font-bold text-lg mb-1">Fatura 30/60</h4>
+                    <p class="text-slate-400 text-sm">Faturamento facilitado</p>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-start">
+                <!-- Lado esquerdo: benefícios -->
+                <div class="reveal space-y-6">
+                    <h3 class="font-heading text-2xl font-bold mb-6">O que oferecemos para empresas</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4 bg-white/5 rounded-xl p-4 border border-white/10 hover:border-blue-500/30 transition">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-gift text-blue-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Kits Corporativos e Brindes</h4>
+                                <p class="text-slate-400 text-sm">Monte kits personalizados para eventos, feiras, clientes VIP e datas comemorativas.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 bg-white/5 rounded-xl p-4 border border-white/10 hover:border-blue-500/30 transition">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-users text-blue-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Onboarding de Funcionários</h4>
+                                <p class="text-slate-400 text-sm">Uniformes, canecas e kits de boas-vindas com a identidade visual da sua empresa.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 bg-white/5 rounded-xl p-4 border border-white/10 hover:border-blue-500/30 transition">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-percentage text-blue-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Descontos por Volume</h4>
+                                <p class="text-slate-400 text-sm">Quanto maior o pedido, maior o desconto. Consulte nossa tabela progressiva.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 bg-white/5 rounded-xl p-4 border border-white/10 hover:border-blue-500/30 transition">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-headset text-blue-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Gerente de Conta Exclusivo</h4>
+                                <p class="text-slate-400 text-sm">Um consultor dedicado acompanha todo o seu pedido do início à entrega.</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <!-- Logos de clientes -->
+                    <div class="pt-6">
+                        <p class="text-slate-500 text-sm mb-4">Empresas que confiam em nós:</p>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="bg-white/5 border border-white/10 px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:border-blue-500/40 transition">ACME Corp</span>
+                            <span class="bg-white/5 border border-white/10 px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:border-blue-500/40 transition">Globex S/A</span>
+                            <span class="bg-white/5 border border-white/10 px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:border-blue-500/40 transition">Stark Ind.</span>
+                            <span class="bg-white/5 border border-white/10 px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:border-blue-500/40 transition">Wayne Ent.</span>
+                            <span class="bg-white/5 border border-white/10 px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:border-blue-500/40 transition">Initech</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lado direito: Formulário de Orçamento -->
+                <div class="reveal">
+                    <div class="bg-white/5 border border-white/10 backdrop-blur-md rounded-3xl p-8">
+                        <h3 class="font-heading text-2xl font-bold mb-2">Solicitar Orçamento Grátis</h3>
+                        <p class="text-slate-400 text-sm mb-6">Receba uma proposta personalizada em até 2 horas úteis.</p>
+                        <form id="b2b-form" onsubmit="submitB2BForm(event)" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 block">Nome</label>
+                                    <input type="text" placeholder="Seu nome" required class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 block">Empresa</label>
+                                    <input type="text" placeholder="Nome da empresa" required class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 block">E-mail corporativo</label>
+                                <input type="email" placeholder="email@suaempresa.com.br" required class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 block">Produto</label>
+                                    <select required class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                        <option value="" class="bg-slate-800">Selecione...</option>
+                                        <option class="bg-slate-800">Canecas</option>
+                                        <option class="bg-slate-800">Camisetas</option>
+                                        <option class="bg-slate-800">Canetas</option>
+                                        <option class="bg-slate-800">Blusas/Moletom</option>
+                                        <option class="bg-slate-800">Kit Completo</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 block">Quantidade</label>
+                                    <select required class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                        <option class="bg-slate-800">10 a 50 un.</option>
+                                        <option class="bg-slate-800">51 a 200 un.</option>
+                                        <option class="bg-slate-800">201 a 500 un.</option>
+                                        <option class="bg-slate-800">Acima de 500</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 block">Detalhes do pedido</label>
+                                <textarea rows="3" placeholder="Descreva sua necessidade, data de entrega, referências..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition flex items-center justify-center gap-2">
+                                <i class="fas fa-paper-plane"></i> Enviar Solicitação
+                            </button>
+                            <div class="flex items-center justify-center gap-6 pt-2">
+                                <a href="https://wa.me/5511999999999" target="_blank" class="flex items-center gap-2 text-green-400 hover:text-green-300 font-medium text-sm transition">
+                                    <i class="fab fa-whatsapp text-lg"></i> Chamar no WhatsApp
+                                </a>
+                                <span class="text-slate-700">|</span>
+                                <span class="text-slate-400 text-sm"><i class="fas fa-lock mr-1"></i> Dados protegidos</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. DIFERENCIAIS -->
+    <section class="py-16 border-t border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center reveal">
+                <div>
+                    <i class="fas fa-industry text-4xl text-brand-primary mb-4"></i>
+                    <h4 class="font-bold mb-2">Produção Própria</h4>
+                    <p class="text-sm text-gray-500">Controle total de qualidade.</p>
+                </div>
+                <div>
+                    <i class="fas fa-box-open text-4xl text-brand-primary mb-4"></i>
+                    <h4 class="font-bold mb-2">Entrega Nacional</h4>
+                    <p class="text-sm text-gray-500">Enviamos para todo o Brasil.</p>
+                </div>
+                <div>
+                    <i class="fas fa-paint-brush text-4xl text-brand-primary mb-4"></i>
+                    <h4 class="font-bold mb-2">Alta Definição</h4>
+                    <p class="text-sm text-gray-500">Impressão digital de ponta.</p>
+                </div>
+                <div>
+                    <i class="fas fa-shield-alt text-4xl text-brand-primary mb-4"></i>
+                    <h4 class="font-bold mb-2">Compra Segura</h4>
+                    <p class="text-sm text-gray-500">Dados criptografados.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 12. RODAPÉ -->
+    <footer class="bg-gray-50 dark:bg-slate-900 border-t border-gray-200 dark:border-gray-800 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-brand-primary flex items-center justify-center text-white font-bold text-sm">P+</div>
+                        <span class="font-heading font-bold text-xl">Personaliza+</span>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">Sua parceira ideal para transformar ideias em produtos reais com qualidade premium e atendimento exclusivo.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-brand-primary transition"><i class="fab fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-brand-primary transition"><i class="fab fa-facebook text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-brand-primary transition"><i class="fab fa-linkedin text-xl"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 uppercase tracking-wider text-sm">Links Úteis</h4>
+                    <ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+                        <li><a href="#" class="hover:text-brand-primary transition">Rastrear Pedido</a></li>
+                        <li><a href="#" class="hover:text-brand-primary transition">Política de Trocas</a></li>
+                        <li><a href="#" class="hover:text-brand-primary transition">Dúvidas Frequentes (FAQ)</a></li>
+                        <li><a href="#" class="hover:text-brand-primary transition">Termos de Uso</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 uppercase tracking-wider text-sm">Contato</h4>
+                    <ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+                        <li><i class="fab fa-whatsapp mr-2"></i> (11) 99999-9999</li>
+                        <li><i class="far fa-envelope mr-2"></i> contato@personalizamais.com</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> São Paulo, SP</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 uppercase tracking-wider text-sm">Newsletter</h4>
+                    <p class="text-sm text-gray-500 mb-4">Receba novidades e cupons exclusivos.</p>
+                    <form class="flex gap-2" onsubmit="event.preventDefault(); showCustomAlert('Inscrito com sucesso!');">
+                        <input type="email" placeholder="Seu e-mail" required class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary">
+                        <button type="submit" class="bg-slate-900 dark:bg-brand-primary text-white px-4 py-2 rounded-lg font-medium hover:opacity-90"><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 dark:border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 Personaliza+. Todos os direitos reservados.</p>
+                <div class="flex gap-4 mt-4 md:mt-0 text-xl text-gray-400">
+                    <i class="fab fa-cc-visa hover:text-blue-600 cursor-pointer transition"></i>
+                    <i class="fab fa-cc-mastercard hover:text-red-500 cursor-pointer transition"></i>
+                    <i class="fab fa-pix hover:text-teal-400 cursor-pointer transition"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Alerta Customizado (Substituindo o alert padrão) -->
+    <div id="custom-alert" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl z-[100] transition-all duration-300 translate-y-20 opacity-0 flex items-center gap-3">
+        <i class="fas fa-info-circle text-brand-primary"></i>
+        <span id="alert-message">Mensagem</span>
+    </div>
+
+    <!-- Scripts da Aplicação -->
+    <script>
+        // --- 1. CONFIGURAÇÕES BÁSICAS E ESTADO ---
+        const state = {
+            cart: [],
+            isDarkMode: false,
+            customizer: {
+                product: 'tshirt',
+                color: '#ffffff',
+                text: '',
+                textColor: '#000000',
+                image: null
+            }
+        };
+
+        // --- 2. SISTEMA DE UI E ANIMAÇÕES ---
+
+        // Alerta Customizado
+        function showCustomAlert(message) {
+            const alertEl = document.getElementById('custom-alert');
+            document.getElementById('alert-message').innerText = message;
+            alertEl.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                alertEl.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Dark Mode Toggle
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const html = document.documentElement;
+
+        function toggleTheme() {
+            html.classList.toggle('dark');
+            state.isDarkMode = html.classList.contains('dark');
+            
+            if(state.isDarkMode) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+        themeToggleBtn.addEventListener('click', toggleTheme);
+
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target); // Anima apenas uma vez
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Navbar Styling on Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-md');
+                if(!html.classList.contains('dark')) nav.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+            } else {
+                nav.classList.remove('shadow-md');
+                nav.style.backgroundColor = ''; // Restaura glassmorphism original
+            }
+        });
+
+
+        // --- 3. MOCK DADOS E VITRINE ---
+        const products = [
+            { id: 1, name: 'Caneca Mágica Premium', price: 49.90, img: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=300&q=80', rating: 5, category: 'Canecas' },
+            { id: 2, name: 'Camiseta Algodão Egípcio', price: 89.90, img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=80', rating: 4.8, category: 'Vestuário' },
+            { id: 3, name: 'Copo Térmico Inox', price: 129.90, img: 'https://images.unsplash.com/photo-1614035043867-51f6789f2a7a?auto=format&fit=crop&w=300&q=80', rating: 5, category: 'Brindes' },
+            { id: 4, name: 'Kit Caneta Executiva', price: 159.90, img: 'https://images.unsplash.com/photo-1585336261022-680e295ce3fe?auto=format&fit=crop&w=300&q=80', rating: 4.9, category: 'Corporativo' }
+        ];
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(product => `
+                <div class="glass-card rounded-2xl overflow-hidden group hover:shadow-xl transition-all duration-300">
+                    <div class="relative overflow-hidden aspect-square">
+                        <img src="${product.img}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 right-3 bg-white dark:bg-slate-800 rounded-full p-2 shadow-md cursor-pointer hover:text-red-500 transition-colors">
+                            <i class="far fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center gap-1 text-yellow-400 text-xs mb-2">
+                            ${'<i class="fas fa-star"></i>'.repeat(Math.floor(product.rating))}
+                            <span class="text-gray-400 ml-1">(${product.rating})</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-1 truncate">${product.name}</h3>
+                        <p class="text-brand-primary font-bold text-xl mb-4">R$ ${product.price.toFixed(2).replace('.', ',')}</p>
+                        <button onclick="addToCart(${product.id})" class="w-full py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 transition-colors font-medium text-sm flex justify-center items-center gap-2">
+                            <i class="fas fa-shopping-bag"></i> Adicionar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderProducts();
+
+        // --- 4. CARRINHO DE COMPRAS LOGIC ---
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.add('opacity-100'), 10);
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.remove('opacity-100');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function updateCartUI() {
+            const countEl = document.getElementById('cart-count');
+            const itemsContainer = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+
+            // Atualiza Badge
+            const totalItems = state.cart.reduce((sum, item) => sum + item.qtd, 0);
+            countEl.innerText = totalItems;
+            
+            if(totalItems > 0) {
+                countEl.classList.remove('hidden');
+                emptyMsg.style.display = 'none';
+            } else {
+                countEl.classList.add('hidden');
+                emptyMsg.style.display = 'block';
+            }
+
+            // Renderiza Itens
+            itemsContainer.innerHTML = state.cart.map((item, index) => `
+                <div class="flex gap-4 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 items-center">
+                    <img src="${item.img || 'https://placehold.co/100x100/2563EB/FFFFFF?text=Item'}" class="w-16 h-16 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm line-clamp-1">${item.name}</h4>
+                        <p class="text-brand-primary font-bold text-sm">R$ ${item.price.toFixed(2).replace('.', ',')}</p>
+                        <div class="flex items-center gap-3 mt-2">
+                            <button onclick="changeQtd(${index}, -1)" class="text-gray-500 hover:text-brand-primary px-1">-</button>
+                            <span class="text-sm font-medium">${item.qtd}</span>
+                            <button onclick="changeQtd(${index}, 1)" class="text-gray-500 hover:text-brand-primary px-1">+</button>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-gray-400 hover:text-red-500 p-2">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            // Atualiza Total
+            const total = state.cart.reduce((sum, item) => sum + (item.price * item.qtd), 0);
+            totalEl.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = state.cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qtd++;
+            } else {
+                state.cart.push({ ...product, qtd: 1 });
+            }
+            
+            updateCartUI();
+            showCustomAlert(`${product.name} adicionado ao carrinho!`);
+            
+            // Anima badge
+            const badge = document.getElementById('cart-count');
+            badge.classList.remove('animate-pulse');
+            void badge.offsetWidth; // trigger reflow
+            badge.classList.add('animate-pulse');
+        }
+
+        function changeQtd(index, delta) {
+            state.cart[index].qtd += delta;
+            if (state.cart[index].qtd <= 0) {
+                state.cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(index) {
+            state.cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function checkout() {
+            if(state.cart.length === 0) {
+                showCustomAlert("Seu carrinho está vazio.");
+                return;
+            }
+            showCustomAlert("Redirecionando para o Checkout Seguro...");
+            // Em um app real, redirecionaria: window.location.href = '/checkout';
+        }
+
+
+        // --- 5. PERSONALIZADOR MULTI-PRODUTO ---
+
+        // --- TABS ---
+        function switchTab(product) {
+            document.querySelectorAll('.product-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + product).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active-tab', 'border-brand-primary', 'bg-blue-50', 'dark:bg-slate-800', 'text-brand-primary');
+                b.classList.add('border-gray-300', 'dark:border-gray-600');
+            });
+            const activeTab = document.getElementById('tab-' + product);
+            activeTab.classList.add('active-tab', 'border-brand-primary', 'bg-blue-50', 'dark:bg-slate-800', 'text-brand-primary');
+            activeTab.classList.remove('border-gray-300', 'dark:border-gray-600');
+        }
+        // Inicializar primeira aba
+        switchTab('caneca');
+
+        // --- HELPERS ---
+        function changeCustomQtd(delta, elId, min = 1) {
+            const el = document.getElementById(elId);
+            let val = parseInt(el.innerText) + delta;
+            if (val < min) val = min;
+            el.innerText = val;
+        }
+
+        function addCustomProductToCart(name, unitPrice, qtdElId) {
+            const qtd = parseInt(document.getElementById(qtdElId).innerText);
+            const total = unitPrice * qtd;
+            state.cart.push({
+                id: 'custom_' + Date.now(),
+                name: `${name} (x${qtd})`,
+                price: total,
+                qtd: 1,
+                img: 'https://placehold.co/100x100/2563EB/FFFFFF?text=Arte'
+            });
+            updateCartUI();
+            showCustomAlert(`${name} adicionado ao carrinho!`);
+            toggleCart();
+        }
+
+        function selectSize(btn) {
+            btn.closest('.flex').querySelectorAll('.size-btn').forEach(b => {
+                b.classList.remove('border-brand-primary', 'bg-blue-50', 'dark:bg-slate-800', 'text-brand-primary');
+                b.classList.add('border-gray-300');
+            });
+            btn.classList.add('border-brand-primary', 'bg-blue-50', 'dark:bg-slate-800', 'text-brand-primary');
+            btn.classList.remove('border-gray-300');
+        }
+
+        // --- CANECA ---
+        const mugCanvas = document.getElementById('mug-canvas');
+        const mugCtx = mugCanvas ? mugCanvas.getContext('2d') : null;
+        let mugState = { color: '#ffffff', stroke: '#e2e8f0', font: 'bold 18px Poppins', text: '', textColor: '#1e293b', image: null };
+
+        function setMugColor(fill, stroke) {
+            mugState.color = fill; mugState.stroke = stroke;
+            const body = document.getElementById('mug-body');
+            const handle = document.getElementById('mug-handle');
+            if (body) { body.setAttribute('fill', fill); body.setAttribute('stroke', stroke); }
+            if (handle) handle.setAttribute('stroke', stroke);
+        }
+        function setMugFont(font) { mugState.font = font; renderMugCanvas(); }
+        function applyMugText() {
+            mugState.text = document.getElementById('mug-name-input').value;
+            mugState.textColor = document.getElementById('mug-text-color').value;
+            renderMugCanvas();
+        }
+        function handleMugImageUpload(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => { mugState.image = img; renderMugCanvas(); document.getElementById('mug-clear-img').classList.remove('hidden'); };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function clearMugImage() { mugState.image = null; renderMugCanvas(); document.getElementById('mug-clear-img').classList.add('hidden'); }
+        function renderMugCanvas() {
+            if (!mugCtx) return;
+            mugCtx.clearRect(0, 0, mugCanvas.width, mugCanvas.height);
+            if (mugState.image) {
+                const s = Math.min((mugCanvas.width - 10) / mugState.image.width, (mugCanvas.height - 10) / mugState.image.height);
+                const x = (mugCanvas.width - mugState.image.width * s) / 2;
+                const y = mugState.text ? 5 : (mugCanvas.height - mugState.image.height * s) / 2;
+                mugCtx.drawImage(mugState.image, x, y, mugState.image.width * s, mugState.image.height * s);
+            }
+            if (mugState.text) {
+                mugCtx.font = mugState.font;
+                mugCtx.fillStyle = mugState.textColor;
+                mugCtx.textAlign = 'center';
+                mugCtx.textBaseline = 'bottom';
+                mugCtx.fillText(mugState.text, mugCanvas.width / 2, mugCanvas.height - 2);
+            }
+        }
+
+        // --- CAMISETA ---
+        const shirtCanvas = document.getElementById('shirt-canvas');
+        const shirtCtx = shirtCanvas ? shirtCanvas.getContext('2d') : null;
+        let shirtState = { image: null, text: '', textColor: '#1e293b' };
+
+        function setShirtColor(color) {
+            ['shirt-body','shirt-left-sleeve','shirt-right-sleeve'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.setAttribute('fill', color);
+            });
+        }
+        function handleShirtImageUpload(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => { shirtState.image = img; renderShirtCanvas(); };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function applyShirtText() {
+            shirtState.text = document.getElementById('shirt-text-input').value;
+            shirtState.textColor = document.getElementById('shirt-text-color').value;
+            renderShirtCanvas();
+        }
+        function renderShirtCanvas() {
+            if (!shirtCtx) return;
+            shirtCtx.clearRect(0, 0, shirtCanvas.width, shirtCanvas.height);
+            if (shirtState.image) {
+                const s = Math.min((shirtCanvas.width - 4) / shirtState.image.width, (shirtCanvas.height - 14) / shirtState.image.height);
+                const x = (shirtCanvas.width - shirtState.image.width * s) / 2;
+                const y = shirtState.text ? 2 : (shirtCanvas.height - shirtState.image.height * s) / 2;
+                shirtCtx.drawImage(shirtState.image, x, y, shirtState.image.width * s, shirtState.image.height * s);
+            }
+            if (shirtState.text) {
+                shirtCtx.font = 'bold 8px Poppins';
+                shirtCtx.fillStyle = shirtState.textColor;
+                shirtCtx.textAlign = 'center';
+                shirtCtx.textBaseline = 'bottom';
+                shirtCtx.fillText(shirtState.text, shirtCanvas.width / 2, shirtCanvas.height - 2);
+            }
+        }
+
+        // --- CANETA ---
+        function updatePenPreview() {
+            const text = document.getElementById('pen-text-input').value;
+            const svgText = document.getElementById('pen-text-svg');
+            if (svgText) svgText.textContent = text;
+        }
+        function selectPenType(btn, color) {
+            document.querySelectorAll('.pen-type-btn').forEach(b => {
+                b.classList.remove('border-brand-primary', 'bg-blue-50', 'dark:bg-slate-800', 'text-brand-primary');
+                b.classList.add('border-gray-300');
+            });
+            btn.classList.add('border-brand-primary', 'bg-blue-50', 'dark:bg-slate-800', 'text-brand-primary');
+            btn.classList.remove('border-gray-300');
+            const body = document.getElementById('pen-body');
+            const tip = document.getElementById('pen-tip');
+            if (body) body.setAttribute('fill', color);
+        }
+
+        // --- BLUSA/HOODIE ---
+        const hoodieCanvas = document.getElementById('hoodie-canvas');
+        const hoodieCtx = hoodieCanvas ? hoodieCanvas.getContext('2d') : null;
+        let hoodieState = { image: null };
+
+        function setHoodieColor(bodyColor, sleeveColor) {
+            document.getElementById('hoodie-body')?.setAttribute('fill', bodyColor);
+            document.getElementById('hoodie-left-sleeve')?.setAttribute('fill', sleeveColor);
+            document.getElementById('hoodie-right-sleeve')?.setAttribute('fill', sleeveColor);
+            document.getElementById('hoodie-pocket')?.setAttribute('fill', 'rgba(0,0,0,0.15)');
+        }
+        function handleHoodieImageUpload(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => { hoodieState.image = img; renderHoodieCanvas(); };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function renderHoodieCanvas() {
+            if (!hoodieCtx || !hoodieState.image) return;
+            hoodieCtx.clearRect(0, 0, hoodieCanvas.width, hoodieCanvas.height);
+            const s = Math.min((hoodieCanvas.width - 4) / hoodieState.image.width, (hoodieCanvas.height - 4) / hoodieState.image.height);
+            const x = (hoodieCanvas.width - hoodieState.image.width * s) / 2;
+            const y = (hoodieCanvas.height - hoodieState.image.height * s) / 2;
+            hoodieCtx.drawImage(hoodieState.image, x, y, hoodieState.image.width * s, hoodieState.image.height * s);
+        }
+
+        // --- FORMULÁRIO B2B ---
+        function submitB2BForm(e) {
+            e.preventDefault();
+            showCustomAlert('✅ Solicitação enviada! Entraremos em contato em breve.');
+            e.target.reset();
+        }
+
+        // --- LEGADO: manter compatibilidade ---
+        function setProductType(type) {}
+        function changeProductColor(color) {}
+        function addTextToCanvas() {}
+        function handleImageUpload(e) {}
+        function addCustomToCart() { addCustomProductToCart('Produto Personalizado', 49.90, 'mug-qtd'); }
+        
+        // Inicializa Canvas
+        function renderCustomizer() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Simula máscara de produto. 
+            // Em um cenário ideal, carregaríamos um PNG com transparência onde a área de impressão é vazada.
+            // Aqui, vamos desenhar o texto/imagem e aplicar um clipping path simples para simular.
+
+            ctx.save();
+            // Área de impressão restrita (círculo no centro para caneca, retângulo para camiseta)
+            ctx.beginPath();
+            if(state.customizer.product === 'mug') {
+                ctx.arc(200, 200, 100, 0, Math.PI * 2);
+            } else {
+                ctx.roundRect(100, 100, 200, 250, 10);
+            }
+            ctx.clip(); // Restringe a arte dentro dessa área
+
+            // Desenha Imagem de Upload
+            if (state.customizer.image) {
+                // Centraliza e escala a imagem
+                const img = state.customizer.image;
+                const scale = Math.min(180 / img.width, 180 / img.height);
+                const x = (canvas.width / 2) - (img.width / 2) * scale;
+                const y = (canvas.height / 2) - (img.height / 2) * scale;
+                ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+            }
+
+            // Desenha Texto
+            if (state.customizer.text) {
+                ctx.font = "bold 30px Poppins";
+                ctx.fillStyle = state.customizer.textColor;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                // Sombra leve para destacar
+                ctx.shadowColor = "rgba(255,255,255,0.5)";
+                ctx.shadowBlur = 4;
+                // Posição baseada na presença de imagem
+                const textY = state.customizer.image ? 320 : 200; 
+                ctx.fillText(state.customizer.text, 200, textY);
+            }
+            ctx.restore();
+        }
+
+        function setProductType(type) {
+            state.customizer.product = type;
+            // Atualiza preço simulado
+            const priceEl = document.getElementById('customizer-price');
+            priceEl.innerText = type === 'tshirt' ? 'R$ 89,90' : 'R$ 49,90';
+            renderCustomizer();
+        }
+
+        function changeProductColor(color) {
+            state.customizer.color = color;
+            baseColorDiv.style.backgroundColor = color;
+        }
+
+        function addTextToCanvas() {
+            const text = document.getElementById('custom-text-input').value;
+            const color = document.getElementById('text-color-input').value;
+            state.customizer.text = text;
+            state.customizer.textColor = color;
+            renderCustomizer();
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        state.customizer.image = img;
+                        renderCustomizer();
+                    }
+                    img.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addCustomToCart() {
+            const price = state.customizer.product === 'tshirt' ? 89.90 : 49.90;
+            const name = `Personalizado: ${state.customizer.product === 'tshirt' ? 'Camiseta' : 'Caneca'}`;
+            
+            // Em um app real, geraríamos a imagem final em base64 do canvas.
+            // const finalImage = canvas.toDataURL();
+            
+            state.cart.push({
+                id: 'custom_' + Date.now(),
+                name: name,
+                price: price,
+                qtd: 1,
+                img: 'https://placehold.co/100x100/2563EB/FFFFFF?text=Arte' // Mock thumbnail
+            });
+            updateCartUI();
+            showCustomAlert("Produto personalizado adicionado!");
+            toggleCart();
+        }
+
+        // Initialize Customizer
+        changeProductColor('#ffffff'); // Setup initial color
+
+        // --- 6. THREE.JS BACKGROUND HERO (Premium Effect) ---
+        function initThreeJS() {
+            const canvas3d = document.getElementById('hero-3d-canvas');
+            if(!canvas3d) return;
+
+            const scene = new THREE.Scene();
+            
+            // Câmera transparente para mostrar o background real do CSS
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Adiciona Luzes para dar volume (Premium feel)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7);
+            scene.add(directionalLight);
+
+            // Criar algumas formas flutuantes elegantes representando "objetos de design"
+            const objects = [];
+            const material = new THREE.MeshPhysicalMaterial({
+                color: 0x2563EB, // Brand primary
+                metalness: 0.1,
+                roughness: 0.2,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.1,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            // Torus (Lembra alça de caneca ou anel)
+            const torusGeo = new THREE.TorusGeometry(2, 0.5, 16, 100);
+            const torus = new THREE.Mesh(torusGeo, material);
+            torus.position.set(-6, 2, -10);
+            scene.add(torus);
+            objects.push(torus);
+
+            // Sphere (Forma básica abstrata)
+            const sphereGeo = new THREE.SphereGeometry(1.5, 32, 32);
+            const sphereMaterial = material.clone();
+            sphereMaterial.color.setHex(0x8B5CF6); // Purple/Indigo accent
+            const sphere = new THREE.Mesh(sphereGeo, sphereMaterial);
+            sphere.position.set(5, -3, -8);
+            scene.add(sphere);
+            objects.push(sphere);
+            
+            // Cylinder (Lembra caneta)
+            const cylGeo = new THREE.CylinderGeometry(0.3, 0.3, 4, 32);
+            const cylMaterial = material.clone();
+            cylMaterial.color.setHex(0x38bdf8); // Light blue accent
+            const cylinder = new THREE.Mesh(cylGeo, cylMaterial);
+            cylinder.position.set(7, 4, -12);
+            cylinder.rotation.z = Math.PI / 4;
+            scene.add(cylinder);
+            objects.push(cylinder);
+
+            camera.position.z = 5;
+
+            // Animação Loop
+            let clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const elapsedTime = clock.getElapsedTime();
+
+                // Rotação suave
+                torus.rotation.x += 0.005;
+                torus.rotation.y += 0.01;
+                
+                sphere.rotation.y += 0.005;
+                
+                cylinder.rotation.x += 0.01;
+                cylinder.rotation.z += 0.005;
+
+                // Movimento de flutuação suave (Sine wave)
+                torus.position.y = 2 + Math.sin(elapsedTime * 0.5) * 0.5;
+                sphere.position.y = -3 + Math.sin(elapsedTime * 0.7) * 0.4;
+                cylinder.position.y = 4 + Math.sin(elapsedTime * 0.4) * 0.6;
+
+                renderer.render(scene, camera);
+            }
+
+            // Responsividade Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            animate();
+        }
+
+        // Inicia 3D apenas após o load da página para garantir performance
+        window.onload = () => {
+            initThreeJS();
+            // Inicializa count do carrinho
+            updateCartUI();
+        };
+
+    </script>
+</body>
+</html>
